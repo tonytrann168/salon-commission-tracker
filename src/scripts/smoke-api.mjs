@@ -14,6 +14,7 @@ if (!env.ANTHROPIC_API_KEY) {
 
 const vite = await createServer({ root, configFile: false, logLevel: 'error', server: { middlewareMode: true }, appType: 'custom' });
 const { handleClientTurn } = await vite.ssrLoadModule('/server/handlers/client-turn.ts');
+const { handleTechTurn } = await vite.ssrLoadModule('/server/handlers/tech-turn.ts');
 const { handleTranslate } = await vite.ssrLoadModule('/server/handlers/translate.ts');
 const { handleTts, azureConfigured } = await vite.ssrLoadModule('/server/handlers/tts.ts');
 const { handleGradeAppointment } = await vite.ssrLoadModule('/server/handlers/grade-appointment.ts');
@@ -122,6 +123,18 @@ checks.push(['client-turn: she accepts $35 instead of $40 → agreedTotal 35', (
     phase: 'consultation', mood: 60, level: 'some', clientId: 'grace' }, env, fetch),
   (b) => typeof b.reply === 'string' && b.agreedTotal === 35,
   (b) => `"${b.reply}" agreedTotal ${JSON.stringify(b.agreedTotal)}`]);
+
+// Story 076: Swap seats - the AI is the nail tech: she asks (never orders for herself) and hears what the customer says.
+checks.push(['tech-turn: she greets back and asks one question, as the tech', () => handleTechTurn({
+    transcript: [{ role: 'tech', content: 'Hi, welcome in! Please have a seat. What can I do for you today?' }, { role: 'customer', content: 'Hello. I want my nails done.' }],
+    phase: 'consultation', level: 'beginner', task: 'askPrice' }, env, fetch),
+  (b) => typeof b.reply === 'string' && b.reply.includes('?') && !/\bi('d| would) like (my|a|red|pink|coral|gel)\b/i.test(b.reply),
+  (b) => `"${b.reply}"`]);
+checks.push(['tech-turn: "coral manicure, short and round" is heard', () => handleTechTurn({
+    transcript: [{ role: 'tech', content: 'Hi, welcome in! What can I do for you today?' }, { role: 'customer', content: 'A manicure please. Coral color, short and round.' }],
+    phase: 'consultation', level: 'some', task: 'askTime' }, env, fetch),
+  (b) => b.heard?.service === 'manicure' && b.heard?.colour === 'coral' && b.heard?.length === 'short' && b.heard?.shape === 'round',
+  (b) => `"${b.reply}" heard=${JSON.stringify(b.heard)}`]);
 
 // Story 074 (owner playtest 25 Nov): the client never speaks as the stylist ("What color do you want today?").
 checks.push(['client-turn: after "Thank you sister" she stays the client (no stylist question)', () => handleClientTurn({

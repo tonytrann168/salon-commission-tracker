@@ -1,5 +1,6 @@
 import { handleBestie } from './handlers/bestie';
 import { handleClientTurn } from './handlers/client-turn';
+import { handleTechTurn } from './handlers/tech-turn';
 import { handleCorrections } from './handlers/corrections';
 import { handleGradeAppointment } from './handlers/grade-appointment';
 import { handleTranslate } from './handlers/translate';
@@ -12,6 +13,8 @@ export type ApiHandler = (body: unknown, env: Record<string, string | undefined>
 
 export const AI_ROUTES: Record<string, ApiHandler> = {
   'client-turn': handleClientTurn,
+  // Story 076: Swap seats (the AI is the nail tech).
+  'tech-turn': handleTechTurn,
   'grade-appointment': handleGradeAppointment,
   translate: handleTranslate,
   bestie: handleBestie,

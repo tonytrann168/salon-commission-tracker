@@ -1235,6 +1235,69 @@ for (const lang of LANGS) {
       expect(await page.evaluate(() => localStorage.getItem('salon.visit'))).toBeNull();
     });
 
+    test('swap seats (story 076): the player is the customer; her wish ticks as the tech understands; then her nails and wish vs got', async ({ page }) => {
+      test.setTimeout(90_000);
+      await seed(page, lang, { save: { xp: 300, appointments: 10, badges: ['first-client'] } });
+      const seen = await mockApi(page);
+      await page.goto('/');
+      await page.locator('.title-menu > .chat-button').first().click();
+      await page.locator('.path-swap').click();
+      await expect(page.locator('.swap-screen')).toBeVisible();
+      await expect(page.locator('.swap-bubble.tech').first()).toContainText('What can I do for you today?');
+      // The wish, as the card says it (English words), turned back into the game's ids.
+      const word = (item: string) => page.locator(`.swap-chip[data-item=${item}] strong`).textContent().then((x) => (x ?? '').trim().toLowerCase());
+      const service = (await word('service')).includes('pedicure') ? 'pedicure' : 'manicure';
+      const colour = (await word('colour')).replace(/ /g, '-');
+      const shape = await word('shape');
+      // The tech hears the service and colour, then the shape; then the visit is done.
+      await page.unroute('**/api/**');
+      let turn = 0;
+      await page.route('**/api/**', async (route) => {
+        const name = new URL(route.request().url()).pathname.replace('/api/', '');
+        if (name !== 'tech-turn') return route.fulfill({ json: { ok: true } });
+        (seen['tech-turn'] ??= []).push(route.request().postDataJSON());
+        turn += 1;
+        const turns = [
+          { reply: `Lovely, a ${service} in ${colour}. What shape?`, phase: 'consultation', heard: { service, colour }, taskDone: false },
+          { reply: `${shape}, got it. Let's start!`, phase: 'service', heard: { shape }, taskDone: false },
+          { reply: 'All done! That is $35.', phase: 'done', heard: {}, taskDone: true },
+        ];
+        return route.fulfill({ json: turns[Math.min(turn - 1, turns.length - 1)] });
+      });
+      const say = async (text: string) => {
+        await expect(page.locator('.swap-send')).toBeEnabled();
+        await page.locator('.swap-input').fill(text);
+        await page.locator('.swap-send').click();
+      };
+      await say(`I want a ${service}, ${colour} please.`);
+      await expect(page.locator('.swap-chip[data-item=service]')).toHaveClass(/done/);
+      await expect(page.locator('.swap-chip[data-item=colour]')).toHaveClass(/done/);
+      await expect(page.locator('.swap-chip[data-item=shape]')).not.toHaveClass(/done/);
+      // The tech never gets the wish: only the chat and the task id.
+      const sent = seen['tech-turn']![0] as Record<string, unknown>;
+      expect(Object.keys(sent).sort()).toEqual(['level', 'phase', 'task', 'transcript']);
+      await say(`${shape}, please.`);
+      await expect(page.locator('.swap-chip[data-item=shape]')).toHaveClass(/done/);
+      await say('How much is it?');
+      // The end: her nails, wish vs got (4 of 6), and the XP saved.
+      await expect(page.locator('.swap-results')).toBeVisible();
+      await expect(page.locator('.swap-compare-row.good')).toHaveCount(4);
+      await expect(page.locator('.swap-score')).toContainText('4');
+      await expect(page.locator('.swap-nails')).toHaveAttribute('src', /^data:image/, { timeout: 10_000 });
+      expect(await page.evaluate(() => JSON.parse(localStorage.getItem('salon.save') ?? '{}').xp)).toBe(300 + 10 + 4 * 4);
+      expect(await noOverflow(page)).toBe(true);
+      await page.locator('.swap-done').click();
+      await expect(page.locator('.path-screen')).toBeVisible();
+    });
+
+    test('swap seats (story 076): locked until the player has had 2 visits', async ({ page }) => {
+      await seed(page, lang, { save: { xp: 0, appointments: 1, badges: ['first-client'] } });
+      await mockApi(page);
+      await page.goto('/');
+      await page.locator('.title-menu > .chat-button').first().click();
+      await expect(page.locator('.path-swap')).toBeDisabled();
+    });
+
     test('pause (story 068): ⏸ stops the visit out of world; Resume returns; Leave visit goes home and counts nothing', async ({ page }) => {
       test.setTimeout(90_000);
       await seed(page, lang, { save: { xp: 300, appointments: 10, badges: ['first-client'], ...dailyWith('lily') } });

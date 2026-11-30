@@ -1,5 +1,5 @@
 {
-  "_note": "Owner playtest (25 Nov): the client said \"What color do you want today? Coral is my favorite.\" - the stylist's own question, as if the roles had swapped. The client is always the customer. A client line matching one of these patterns (case-insensitive) is a role swap: the server asks the model once more with the correction note; if it still swaps, the stylist-style sentences are dropped (fallbackLine if nothing is left), and the game never shows such a line as her question waiting for an answer. A client asking the stylist's advice (\"What colour would you pick for me?\") is fine and never matches.",
+  "_note": "Owner playtest (25 Nov): the client said \"What color do you want today? Coral is my favorite.\" - the stylist's own question, as if the roles had swapped. The client is always the customer. A client line matching one of these patterns (case-insensitive) is a role swap: the server asks the model once more with the correction note; if it still swaps, the stylist-style sentences are dropped (fallbackLine if nothing is left), and the game never shows such a line as her question waiting for an answer. A client asking the stylist's advice (\"What colour would you pick for me?\") is fine and never matches. Story 076 (Swap seats) is the mirror: the AI is the nail tech there, and a tech reply matching customerLines (she orders for herself) is asked again with techCorrectionNote, then dropped (techFallbackLine).",
   "stylistLines": [
     "\\bwhat (colou?rs?|shapes?|lengths?|designs?|style|services?|nails?) (do|would|will) you (want|like|get)\\b(?! (for|on) me)",
     "\\bwhat (do|would) you (want|like) (to have )?(done|today|for (your|the) nails)\\b",
@@ -11,5 +11,14 @@
     "\\bput your (hands?|feet|foot) (here|in the water)\\b"
   ],
   "correctionNote": "CORRECTION: your last reply spoke as the nail stylist (you asked what the stylist wants, or offered a service or a price). You are the CLIENT being served. Reply again as the client: answer what the stylist said, then say what YOU want for your nails, or ask a client's question (price, time, what is included).",
-  "fallbackLine": "I'd like my nails done in {colour} today, please."
+  "fallbackLine": "I'd like my nails done in {colour} today, please.",
+  "customerLines": [
+    "\\bi('d| would) like (my|a|an|some|red|pink|coral|nude|black|white|gel|short|long|round|square|oval|almond|gems|stickers)\\b",
+    "\\bcan i (get|have) (a|an|my|some|the) (manicure|pedicure|gel|colou?r|nails?)\\b",
+    "\\bi want (my|a|an|some) (nails?|manicure|pedicure|colou?r)\\b",
+    "\\bhow much do i (owe|pay)\\b",
+    "\\bi('ll| will) take the\\b"
+  ],
+  "techCorrectionNote": "CORRECTION: your last reply spoke as the customer (you asked for nails or a service for yourself). You are the NAIL TECH serving the customer. Reply again as the tech: answer what the customer said and ask about HER wishes (service, colour, shape, length, art), one question at a time.",
+  "techFallbackLine": "What would you like today?"
 }

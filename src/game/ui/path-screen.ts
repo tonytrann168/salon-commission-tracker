@@ -24,6 +24,8 @@ export interface PathScreenOptions {
   faceImage?: (client: ClientPersona) => Promise<string | null>;
   onNode: (node: PathNode) => void;
   onMore: () => void;
+  /** Story 076: Swap seats (the player is the customer); locked until a few visits are done. */
+  swapSeats?: { locked: boolean; onOpen: () => void };
   onBack: () => void;
   /** Story 062: the answer to "continue Day N, or start Day N+1?". */
   onDayChoice?: (choice: 'continue' | 'next') => void;
@@ -124,6 +126,14 @@ export function createPathScreen(host: HTMLElement, options: PathScreenOptions):
   back.addEventListener('click', options.onBack);
   const actions = el('div', 'path-actions');
   actions.append(back, more);
+  if (options.swapSeats) {
+    const swap = el('button', 'chat-button secondary path-swap', t(options.swapSeats.locked ? 'swap.pathLocked' : 'swap.path'));
+    swap.type = 'button';
+    swap.disabled = options.swapSeats.locked;
+    swap.dataset.sfx = 'open';
+    swap.addEventListener('click', options.swapSeats.onOpen);
+    actions.append(swap);
+  }
 
   // Story 062: a day left unfinished on an earlier calendar day: continue it, or start the next one (no penalty).
   const done = save.pathDone ?? 0;

@@ -1,0 +1,89 @@
+{
+  "_note": "Story 076 (owner 11-26): Swap seats. The player is the customer and the AI is the nail tech. The wish (service, colour, shape, length, art) and one small task are picked from these lists by a seed; the tech never sees them, so the player has to say what she wants. Each turn the tech reports what she has understood; the wish chips tick as it matches. XP = base + perMatch x matched items (the 5 wish items and the task). No coins or money (pretend money only). unlockAfterVisits: Swap seats shows on the path after this many visits. The tech's look is a placeholder face (skin, hair, accent, hairStyle).",
+  "unlockAfterVisits": 2,
+  "xp": {
+    "base": 10,
+    "perMatch": 4
+  },
+  "tech": {
+    "name": "Linh",
+    "portraitId": "tech-linh",
+    "look": {
+      "skin": "#f2c9a8",
+      "hair": "#2b1d1a",
+      "accent": "#2f9e5b",
+      "hairStyle": "long"
+    },
+    "personality": "Warm, patient and professional. She has done nails for 15 years, smiles a lot, explains each step simply, and checks she understood before she starts.",
+    "greeting": "Hi, welcome in! Please have a seat. What can I do for you today?"
+  },
+  "services": {
+    "manicure": 2,
+    "pedicure": 1
+  },
+  "colours": [
+    "nude",
+    "pale-pink",
+    "hot-pink",
+    "red",
+    "coral",
+    "lavender",
+    "mint",
+    "navy",
+    "white",
+    "black"
+  ],
+  "shapes": {
+    "manicure": [
+      "round",
+      "square",
+      "oval",
+      "almond"
+    ],
+    "pedicure": [
+      "round",
+      "square"
+    ]
+  },
+  "lengths": {
+    "manicure": [
+      "short",
+      "medium",
+      "long"
+    ],
+    "pedicure": [
+      "short"
+    ]
+  },
+  "art": {
+    "none": 2,
+    "gems": 1,
+    "stickers": 1
+  },
+  "tasks": [
+    {
+      "id": "askPrice",
+      "en": "Ask how much it costs.",
+      "vi": "Hỏi giá bao nhiêu.",
+      "judge": "the customer asked the price of the service"
+    },
+    {
+      "id": "askTime",
+      "en": "Ask how long it takes.",
+      "vi": "Hỏi làm mất bao lâu.",
+      "judge": "the customer asked how long the service takes"
+    },
+    {
+      "id": "askIncludes",
+      "en": "Ask what the service includes.",
+      "vi": "Hỏi dịch vụ gồm những gì.",
+      "judge": "the customer asked what the service includes (the steps)"
+    },
+    {
+      "id": "thanks",
+      "en": "At the end, thank her and say you like your nails.",
+      "vi": "Cuối buổi, cảm ơn và khen bộ móng.",
+      "judge": "the customer thanked the tech and said she likes the finished nails"
+    }
+  ]
+}

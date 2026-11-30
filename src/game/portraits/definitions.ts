@@ -1,5 +1,6 @@
 import { BESTIE_CONFIG } from '../bestie';
 import { ROSTER } from '../clients/roster';
+import { SWAP_SEATS_CONFIG } from '../swap-seats';
 import { createPlaceholderFace } from './placeholder-faces';
 import type { Portrait, PortraitKind, PortraitPalette, Pose } from './portrait';
 
@@ -29,6 +30,13 @@ export const PORTRAIT_DEFINITIONS: Readonly<Record<string, PortraitDefinition>> 
   bestie: { id: 'bestie', name: BESTIE_CONFIG.name, kind: 'placeholder-face', palette: { skin: 0xffd9c2, hair: 0xb98cf0, accent: 0xff5c9a } },
   // Story 013: the male companion's placeholder portrait (short hair, no bow).
   'bestie-male': { id: 'bestie-male', name: BESTIE_CONFIG.name, kind: 'placeholder-face', palette: { skin: 0xffd9c2, hair: 0x7d68c9, accent: 0xff5c9a, hairStyle: 'short' } },
+  // Story 076: the nail tech in Swap seats.
+  [SWAP_SEATS_CONFIG.tech.portraitId]: {
+    id: SWAP_SEATS_CONFIG.tech.portraitId,
+    name: SWAP_SEATS_CONFIG.tech.name,
+    kind: 'placeholder-face',
+    palette: { skin: hex(SWAP_SEATS_CONFIG.tech.look.skin), hair: hex(SWAP_SEATS_CONFIG.tech.look.hair), accent: hex(SWAP_SEATS_CONFIG.tech.look.accent), ...(SWAP_SEATS_CONFIG.tech.look.hairStyle ? { hairStyle: SWAP_SEATS_CONFIG.tech.look.hairStyle } : {}) },
+  },
 };
 
 /** The companion's portrait id for a gender (story 013). */

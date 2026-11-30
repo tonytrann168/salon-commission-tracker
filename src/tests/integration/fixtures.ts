@@ -72,6 +72,8 @@ export interface ApiOptions {
   phases?: string[];
   /** Story 071: the session's invite code unlocks everything (testers). */
   unlockAll?: boolean;
+  /** Story 076: Swap seats: the nail tech's turns (reply, phase, what she heard, task done), in order. */
+  tech?: { reply: string; phase: string; heard: Record<string, string>; taskDone: boolean }[];
 }
 
 /** Answer every /api call the game makes. Returns the requests seen, by route. */
@@ -93,6 +95,11 @@ export async function mockApi(target: Page | BrowserContext, options: ApiOptions
         const agreed = options.agreedTotal && turn >= options.agreedTotal.fromTurn ? { agreedTotal: options.agreedTotal.dollars } : {};
         turn += 1;
         return json({ reply, moodDelta: options.moodDelta ?? 3, phase, unclearEnglish: false, rude: false, ...agreed });
+      }
+      case 'tech-turn': {
+        const turns = options.tech ?? [{ reply: 'Lovely! What colour would you like?', phase: 'consultation', heard: {}, taskDone: false }];
+        const t = turns[Math.min((seen['tech-turn']?.length ?? 1) - 1, turns.length - 1)];
+        return json(t);
       }
       case 'grade-appointment':
         return json(options.grading ?? {

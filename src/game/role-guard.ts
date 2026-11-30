@@ -10,6 +10,10 @@ export interface RoleGuardConfig {
   stylistLines: RegExp[];
   correctionNote: string;
   fallbackLine: string;
+  /** Story 076 (Swap seats, the AI is the tech): lines only the customer says. */
+  customerLines: RegExp[];
+  techCorrectionNote: string;
+  techFallbackLine: string;
 }
 
 export function parseRoleGuardConfig(raw: unknown): RoleGuardConfig {
@@ -18,16 +22,24 @@ export function parseRoleGuardConfig(raw: unknown): RoleGuardConfig {
     throw new Error(`role-guard.json: ${what}`);
   };
   const text = (key: string): string => (typeof c[key] === 'string' && (c[key] as string).trim() ? (c[key] as string) : fail(`"${key}" must be text`));
-  const stylistLines = Array.isArray(c.stylistLines) && c.stylistLines.length > 0
-    ? (c.stylistLines as unknown[]).map((p, i) => {
-        try {
-          return new RegExp(typeof p === 'string' ? p : fail(`"stylistLines[${i}]" must be text`), 'i');
-        } catch {
-          return fail(`"stylistLines[${i}]" is not a valid pattern`);
-        }
-      })
-    : fail('"stylistLines" needs patterns');
-  return { stylistLines, correctionNote: text('correctionNote'), fallbackLine: text('fallbackLine') };
+  const patterns = (key: string): RegExp[] =>
+    Array.isArray(c[key]) && (c[key] as unknown[]).length > 0
+      ? (c[key] as unknown[]).map((p, i) => {
+          try {
+            return new RegExp(typeof p === 'string' ? p : fail(`"${key}[${i}]" must be text`), 'i');
+          } catch {
+            return fail(`"${key}[${i}]" is not a valid pattern`);
+          }
+        })
+      : fail(`"${key}" needs patterns`);
+  return {
+    stylistLines: patterns('stylistLines'),
+    correctionNote: text('correctionNote'),
+    fallbackLine: text('fallbackLine'),
+    customerLines: patterns('customerLines'),
+    techCorrectionNote: text('techCorrectionNote'),
+    techFallbackLine: text('techFallbackLine'),
+  };
 }
 
 export const ROLE_GUARD_CONFIG: RoleGuardConfig = parseRoleGuardConfig(roleJson);
@@ -37,9 +49,21 @@ export const speaksAsStylist = (line: string, config: RoleGuardConfig = ROLE_GUA
 
 /** The client's reply without its stylist-style sentences (empty when nothing is left). */
 export function dropStylistSentences(reply: string, config: RoleGuardConfig = ROLE_GUARD_CONFIG): string {
+  return dropSentences(reply, (sentence) => speaksAsStylist(sentence, config));
+}
+
+/** Story 076: a line only the customer says (the AI tech ordering for herself in Swap seats). */
+export const speaksAsCustomer = (line: string, config: RoleGuardConfig = ROLE_GUARD_CONFIG): boolean => config.customerLines.some((re) => re.test(line));
+
+/** Story 076: the tech's reply without customer-style sentences (empty when nothing is left). */
+export function dropCustomerSentences(reply: string, config: RoleGuardConfig = ROLE_GUARD_CONFIG): string {
+  return dropSentences(reply, (sentence) => speaksAsCustomer(sentence, config));
+}
+
+function dropSentences(reply: string, bad: (sentence: string) => boolean): string {
   const sentences = reply.match(/[^.!?]+[.!?]*/g) ?? [reply];
   return sentences
-    .filter((sentence) => !speaksAsStylist(sentence, config))
+    .filter((sentence) => !bad(sentence))
     .join('')
     .trim();
 }

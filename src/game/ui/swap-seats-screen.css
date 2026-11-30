@@ -1,0 +1,47 @@
+/* Story 076: Swap seats (the player is the customer). */
+.swap-screen { display: flex; flex-direction: column; gap: 10px; min-height: 100%; padding: 12px 16px 16px; background: #fff4f8; color: #3b2a33; }
+.swap-header { display: flex; align-items: center; gap: 10px; }
+.swap-face { width: 56px; height: 56px; flex: none; border-radius: 50%; background: #ffe0ea; border: 3px solid #2f9e5b; }
+.swap-titles { display: grid; flex: 1 1 auto; min-width: 0; }
+.swap-title { font-size: 18px; }
+.swap-sub { font-size: 16px; color: #6b4a57; }
+.swap-screen > .swap-leave { min-height: 48px; font-size: 16px; }
+.swap-wish { padding: 10px 12px; border-radius: 16px; background: #fff; border: 2px solid #ffd1e3; }
+.swap-wish h2 { margin: 0 0 6px; font-size: 18px; }
+.swap-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.swap-chip { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 14px; background: #fff4f8; border: 2px solid #f3c6d8; font-size: 16px; }
+.swap-chip.swap-task { width: 100%; background: #fff8e1; border-color: #f2c94c; }
+.swap-chip-text { display: grid; line-height: 1.25; }
+.swap-chip-text small { font-size: 16px; color: #6b4a57; }
+.swap-check { display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 50%; background: #eee; color: transparent; font-weight: 800; }
+.swap-chip.done { border-color: #2f9e5b; background: #e8f6ee; }
+.swap-chip.done .swap-check { background: #2f9e5b; color: #fff; }
+.swap-wish-note { margin: 6px 0 0; font-size: 16px; color: #6b4a57; }
+.swap-log { flex: 1 1 auto; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; min-height: 120px; }
+.swap-bubble { max-width: 85%; margin: 0; padding: 10px 14px; border-radius: 18px; font-size: 18px; line-height: 1.4; }
+.swap-bubble.tech { align-self: flex-start; background: #fff; border: 2px solid #c9ead6; }
+.swap-bubble.customer { align-self: flex-end; background: #ff5c9a; color: #fff; }
+.swap-status { min-height: 1.4em; margin: 0; font-size: 16px; color: #6b4a57; }
+.swap-form { display: grid; gap: 8px; }
+.swap-input { width: 100%; box-sizing: border-box; min-height: 48px; font-size: 18px; }
+.swap-buttons { display: flex; gap: 8px; }
+.swap-buttons .chat-button { flex: 1 1 0; min-width: 0; padding: 0 8px; white-space: nowrap; }
+.swap-results { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: #fff; border: 2px solid #ffd1e3; text-align: center; }
+.swap-results h2 { margin: 0; font-size: 20px; }
+.swap-nails { justify-self: center; width: min(240px, 80%); border-radius: 12px; border: 6px solid #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); background: #ffe0ea; }
+.swap-score { margin: 0; font-size: 18px; font-weight: 700; }
+.swap-compare { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; text-align: left; }
+.swap-compare-row { display: flex; gap: 8px; align-items: center; font-size: 16px; }
+.swap-compare-row.good .swap-mark { color: #2f7d4f; font-weight: 800; }
+.swap-compare-row.missed .swap-mark { color: #b0304f; font-weight: 800; }
+.swap-xp { margin: 0; font-size: 18px; font-weight: 700; color: #7a43c2; }
+.swap-results .swap-done { min-height: 56px; font-size: 18px; }
+/* The path: Swap seats. */
+.path-actions .path-swap { flex-basis: 100%; }
+/* Once the chat starts: the wish as a small strip that stays in view (the ✓ lands where the player can see it). */
+.swap-wish.compact { position: sticky; top: 0; z-index: 2; padding: 6px 8px; box-shadow: 0 -14px 0 2px #fff4f8, 0 4px 10px rgba(90, 46, 67, 0.12); }
+.swap-wish.compact h2, .swap-wish.compact .swap-wish-note, .swap-wish.compact .swap-chip-text small { display: none; }
+.swap-wish.compact .swap-chips { gap: 4px; }
+.swap-wish.compact .swap-chip { padding: 3px 8px; }
+.swap-wish.compact .swap-chip.swap-task { width: auto; }
+.swap-wish.compact .swap-check { width: 18px; height: 18px; font-size: 13px; }

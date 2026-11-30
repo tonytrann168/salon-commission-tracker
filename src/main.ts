@@ -16,6 +16,9 @@ import { installUiSounds } from './game/ui/ui-sound-listener';
 import { VISIT_SAVE_KEY, parseVisitSave, visitSaveOf } from './game/visit-save';
 import type { VisitSave } from './game/visit-save';
 import { createResumeCard } from './game/ui/resume-card';
+import { SWAP_SEATS_CONFIG, heardAsRequest, wishFor } from './game/swap-seats';
+import { createSwapSeatsScreen } from './game/ui/swap-seats-screen';
+import { fetchTechTurn } from './game/tech-turn-transport';
 import type { Container, Rectangle } from 'pixi.js';
 import { GALLERY_CONFIG, addToGallery } from './game/gallery';
 import type { FixOutcome } from './game/fix-requests';
@@ -552,6 +555,8 @@ async function boot(): Promise<void> {
       },
       onMore: showClientPicker,
       onBack: showTitle,
+      // Story 076: Swap seats (the player is the customer), after a few visits.
+      swapSeats: { locked: !unlockAll && loadSave().appointments < SWAP_SEATS_CONFIG.unlockAfterVisits, onOpen: showSwapSeats },
       // Story 062: continue an unfinished day, or close it (however many were served) and start the next.
       onDayChoice: (choice) => {
         const now = loadSave();
@@ -582,6 +587,37 @@ async function boot(): Promise<void> {
         const short = (line: (typeof order)[number]): string => (choice.preset === 'custom' ? line.item.name[getLanguage()] : t(`menu.short.${line.item.tag}`));
         return order.map((line, i) => (i === 0 ? `#${line.number} ${short(line)}` : short(line))).join(' + ');
       },
+    });
+    teardownDom = () => screen.remove();
+  };
+
+  /** Story 076: Swap seats: the player is the customer and the AI is the nail tech. */
+  const showSwapSeats = () => {
+    teardownDom();
+    voice.unlock();
+    const level = getEnglishLevel() ?? 'beginner';
+    const wish = wishFor(`${localDay()}:${loadSave().appointments}:${Math.floor(Math.random() * 1e9)}`);
+    let earned = false;
+    const screen = createSwapSeatsScreen(host, {
+      wish,
+      level,
+      takeTurn: fetchTechTurn,
+      translate: translateTransport,
+      techFace: stageReady.then((stage) => stage.faceImage(SWAP_SEATS_CONFIG.tech.portraitId, 112)).catch(() => null),
+      drawNails: (heard) =>
+        stageReady
+          .then((stage) => {
+            const target = referenceTarget(heardAsRequest(heard, wish));
+            return stage.designPhoto(target.design, target.request, GALLERY_CONFIG.width, GALLERY_CONFIG.quality);
+          })
+          .catch(() => null),
+      onFinish: (xp) => {
+        if (earned) return;
+        earned = true;
+        const save = loadSave();
+        writeSave({ ...save, xp: save.xp + xp });
+      },
+      onLeave: showPath,
     });
     teardownDom = () => screen.remove();
   };

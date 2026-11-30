@@ -81,3 +81,5 @@ html[data-motion='reduce'] .path-node.current { animation: none; }
 .path-test-label { width: 100%; font-size: 16px; font-weight: 700; color: #5b3c8c; }
 .path-test-next .path-test-option { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 6px; font-size: 16px; }
 .path-test-next .path-test-option[aria-pressed='true'] { background: #7a43c2; color: #fff; }
+.path-actions { flex-wrap: wrap; }
+.path-actions .path-swap { flex: 1 1 100%; }
