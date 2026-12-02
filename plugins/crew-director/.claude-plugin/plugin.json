@@ -1,8 +1,0 @@
-{
-  "name": "crew-director",
-  "version": "0.1.0",
-  "description": "Claude directs a three-member AI crew: Claude plans, writes and reviews; Codex (ChatGPT) codes and makes images; the user's Muse agent on muse.ai makes video, voice and long-running work.",
-  "author": { "name": "tonytrann168" },
-  "license": "MIT",
-  "keywords": ["director", "multi-agent", "codex", "chatgpt", "muse", "video", "orchestration"]
-}
